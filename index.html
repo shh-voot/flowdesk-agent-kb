@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a1c">
+  <title>FlowDesk | 工作流与个人知识库</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="FlowDesk 工作台"><span class="brand-mark">F</span><span>FlowDesk</span></a>
+      <nav class="workspace-switcher" aria-label="工作区" style="--option-count: 2; --active-index: 0;">
+        <button class="is-active" type="button" data-workspace="workflow" aria-current="page"><span>工作流</span></button>
+        <button type="button" data-workspace="knowledge"><span>知识库</span></button>
+        <i class="workspace-glider" aria-hidden="true"></i>
+      </nav>
+      <div class="context-slot">
+        <div class="project-title">
+          <div class="workflow-library-hub">
+            <button class="workflow-library-selector" id="workflow-library-selector" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="workflow-file-mark" aria-hidden="true">⌘</span>
+              <span><strong id="workflow-active-name">交互页面开发</strong><small id="save-state">已保存</small></span>
+              <b aria-hidden="true">⌄</b>
+            </button>
+            <div class="workflow-library-menu" id="workflow-library-menu" role="listbox" aria-label="切换工作流" hidden>
+              <label class="workflow-rename-field" for="workflow-name"><span>当前名称</span><input id="workflow-name" value="交互页面开发" aria-label="工作流名称" maxlength="64"></label>
+              <div class="workflow-library-list" id="workflow-library-list"></div>
+              <button class="workflow-library-create" id="new-workflow-button" type="button">＋ 新建工作流</button>
+            </div>
+          </div>
+        </div>
+        <div class="knowledge-context" hidden><span class="status-dot"></span><strong>个人知识库</strong><span id="knowledge-context-summary">等待载入</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="undo-button" type="button" aria-label="撤销" title="撤销">↶</button>
+        <button class="icon-button" id="redo-button" type="button" aria-label="重做" title="重做">↷</button>
+        <button class="secondary-button" id="theme-button" type="button"><span class="color-dot"></span>配色</button>
+        <button class="command-button" id="command-button" type="button" aria-label="打开快捷命令" title="快捷命令"><span>⌘</span><kbd>K</kbd></button>
+        <button class="profile-button" id="profile-button" type="button" aria-label="个人空间" title="个人空间">P</button>
+        <button class="secondary-button" id="template-button" type="button">模板</button>
+        <button class="primary-button" id="run-button" type="button"><span>▶</span>运行</button>
+      </div>
+    </header>
+
+    <main class="workspace workflow-workspace" id="workflow-workspace">
+      <aside class="library-panel panel" aria-label="模块库">
+        <div class="panel-heading"><div><span class="panel-kicker">MODULES</span><h1>工作流模块</h1></div><span class="module-count" id="library-count">8</span></div>
+        <label class="search-field"><span>⌕</span><input id="module-search" type="search" placeholder="搜索模块" autocomplete="off"></label>
+        <div class="category-tabs" role="tablist" aria-label="模块分类">
+          <button class="category-tab is-active" type="button" data-category="all">全部</button>
+          <button class="category-tab" type="button" data-category="input">输入</button>
+          <button class="category-tab" type="button" data-category="work">执行</button>
+          <button class="category-tab" type="button" data-category="output">交付</button>
+        </div>
+        <p class="library-tip">拖动模块到画布，或单击快速添加</p>
+        <div class="module-library" id="module-library"></div>
+        <div class="library-empty" id="library-empty" hidden>没有匹配的模块</div>
+      </aside>
+
+      <section class="canvas-panel" aria-label="工作流画布">
+        <div class="canvas-toolbar">
+          <div class="tool-group" role="group" aria-label="画布工具">
+            <button class="tool-button is-active" id="select-tool" type="button" title="选择工具">↖</button>
+            <button class="tool-button" id="pan-tool" type="button" title="平移工具">✥</button>
+            <button class="tool-button" id="connect-tool" type="button" title="连线工具">⌁</button>
+          </div>
+          <div class="canvas-center-controls">
+            <div class="canvas-title"><strong>需求处理链路</strong><span id="canvas-stats">4 个模块 · 3 条连接</span></div>
+            <div class="canvas-style-switch" role="group" aria-label="节点风格">
+              <button type="button" data-node-style="macaron" title="切换为马卡龙纸签"><i class="style-chip style-chip--macaron" aria-hidden="true"></i><span>纸签</span></button>
+              <button type="button" data-node-style="glass" title="切换为玻璃标签"><i class="style-chip style-chip--glass" aria-hidden="true"></i><span>玻璃</span></button>
+            </div>
+            <div class="canvas-style-switch canvas-edge-switch" role="group" aria-label="连线风格">
+              <button type="button" data-edge-style="curve" title="圆滑弧线连线"><span>弧线</span></button>
+              <button type="button" data-edge-style="ortho" title="直角走线连线"><span>折线</span></button>
+              <button type="button" data-edge-style="straight" title="直连线段"><span>直线</span></button>
+              <button type="button" data-edge-style="classic" title="经典右侧绕行（改版前的原始连线）"><span>经典</span></button>
+            </div>
+            <div class="canvas-style-switch canvas-edge-switch" role="group" aria-label="自动布局">
+              <button type="button" data-layout="column" title="单列直排：主链一条线下来，适合长任务链"><span>单列</span></button>
+              <button type="button" data-layout="stagger" title="阶梯交错：左右摆动，弧线更好看"><span>阶梯</span></button>
+            </div>
+          </div>
+          <div class="tool-group" role="group" aria-label="缩放工具">
+            <button class="tool-button" id="zoom-out" type="button" aria-label="缩小">−</button>
+            <button class="zoom-value" id="zoom-value" type="button" title="重置视图">100%</button>
+            <button class="tool-button" id="zoom-in" type="button" aria-label="放大">＋</button>
+            <button class="tool-button" id="fit-view" type="button" title="适应内容">⊡</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvas-viewport" tabindex="0">
+          <div class="empty-canvas" id="empty-canvas" hidden><span>＋</span><strong>从左侧拖入一个模块</strong><small>在空白处拖动可平移画布，滚轮可缩放</small></div>
+          <div class="canvas-stage" id="canvas-stage">
+            <svg class="edge-layer" id="edge-layer" width="2400" height="3200" aria-hidden="true"></svg>
+            <div class="node-layer" id="node-layer"></div>
+          </div>
+          <div class="drop-hint" id="drop-hint">释放以添加模块</div>
+        </div>
+
+        <div class="canvas-statusbar">
+          <span><kbd>拖动</kbd> 移动节点</span><span><kbd>Space</kbd> 平移画布</span><span><kbd>滚轮</kbd> 缩放</span>
+          <button id="clear-button" type="button">清空画布</button>
+        </div>
+      </section>
+
+      <aside class="inspector-panel panel" aria-label="属性设置">
+        <div id="inspector-empty" class="inspector-empty"><span class="empty-symbol">↖</span><h2>选择画布元素</h2><p>选中模块后，可调整内容、状态、工期和独立配色。</p></div>
+        <form id="inspector-form" hidden>
+          <div class="panel-heading inspector-heading"><div><span class="panel-kicker">PROPERTIES</span><h2 id="inspector-title">模块设置</h2></div><button class="icon-button danger" id="delete-step-button" type="button" aria-label="删除模块" title="删除">⌫</button></div>
+          <label class="field-label" for="step-title">模块名称</label><input class="text-field" id="step-title" maxlength="28">
+          <label class="field-label" for="step-description">具体要求</label><textarea class="text-field textarea" id="step-description" rows="4" maxlength="160"></textarea>
+          <div class="field-row">
+            <label><span class="field-label">预计工期</span><select class="text-field" id="step-duration"><option value="0.5">半天</option><option value="1">1 天</option><option value="2">2 天</option><option value="3">3 天</option><option value="5">5 天</option></select></label>
+            <label><span class="field-label">优先级</span><select class="text-field" id="step-priority"><option value="normal">普通</option><option value="high">高</option><option value="urgent">紧急</option></select></label>
+          </div>
+          <label class="field-label">模块配色</label>
+          <div class="node-colors">
+            <label><span>填充</span><input id="node-color" type="color" value="#ffffff"></label>
+            <label><span>强调</span><input id="node-accent" type="color" value="#27c08a"></label>
+            <label><span>文字</span><input id="node-text" type="color" value="#e9f0ed"></label>
+          </div>
+          <label class="toggle-row"><span><strong>需要阶段确认</strong><small>执行到这里后等待确认</small></span><input id="step-approval" type="checkbox"><span class="toggle"></span></label>
+          <div class="summary-block"><div><span>画布总工期</span><strong id="total-duration">0 天</strong></div><div><span>当前连接</span><strong id="connection-count">0 条</strong></div></div>
+          <button class="duplicate-button" id="duplicate-step-button" type="button">复制当前模块</button>
+        </form>
+      </aside>
+    </main>
+
+    <main class="knowledge-workspace" id="knowledge-workspace" hidden>
+      <aside class="kb-source-panel panel" aria-label="知识来源">
+        <section class="kb-library-hub" aria-labelledby="kb-library-label">
+          <div class="kb-library-hub-heading"><span id="kb-library-label">知识空间</span><button type="button" id="new-knowledge-base">新建</button></div>
+          <button class="kb-library-selector" id="kb-library-selector" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="kb-library-color" id="kb-library-color"></span>
+            <span><strong id="kb-library-name">我的知识库</strong><small id="kb-library-meta">正在读取资料</small></span>
+            <b aria-hidden="true">⌄</b>
+          </button>
+          <div class="kb-library-menu" id="kb-library-menu" role="listbox" aria-label="切换知识库" hidden>
+            <div id="kb-library-list"></div>
+            <button class="kb-library-menu-create" id="kb-library-menu-create" type="button">＋ 新建知识库</button>
+          </div>
+        </section>
+        <div class="panel-heading"><div><span class="panel-kicker">SOURCES</span><h1>知识来源</h1></div><span class="module-count" id="kb-document-count">0</span></div>
+        <label class="kb-dropzone" id="kb-dropzone" for="kb-file-input">
+          <input id="kb-file-input" type="file" multiple accept=".txt,.md,.csv,.json,.pdf,.docx">
+          <span class="dropzone-icon">＋</span><strong>批量上传文件</strong><small>可一次选择多个 PDF、DOCX、TXT、MD、CSV、JSON 文件</small>
+        </label>
+        <div class="upload-progress" id="upload-progress" hidden>
+          <div class="banter-loader" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p>正在解析并向量化...</p>
+        </div>
+        <div class="source-list" id="kb-source-list"></div>
+        <div class="source-empty" id="kb-source-empty"><span>▤</span><p>还没有知识文件</p><small>上传文件后会自动切块并建立向量索引</small></div>
+      </aside>
+
+      <section class="kb-chat-panel" aria-labelledby="kb-chat-title">
+        <header class="kb-chat-header">
+          <div><span class="panel-kicker">RETRIEVAL CHAT</span><h2 id="kb-chat-title">询问你的知识库</h2></div>
+          <div class="kb-view-switch" role="group" aria-label="知识库视图" data-active="chat"><button class="is-active" type="button" data-kb-view="chat">问答</button><button type="button" data-kb-view="network">向量网络</button><i class="kb-view-glider" aria-hidden="true"></i></div>
+          <div class="kb-health" id="kb-health"><span></span><strong>检查模型连接</strong></div>
+        </header>
+        <div class="chat-feed" id="chat-feed" data-chat-surface>
+          <div class="chat-empty" id="chat-empty"><span class="chat-empty-mark">⌕</span><h2>从资料中寻找准确答案</h2><p>问题会先经过嵌入模型检索，再由语言模型根据命中片段回答并标注来源。</p><div class="example-queries"><button type="button">xxx 学生的学号是什么？</button><button type="button">总结最近上传的资料</button></div></div>
+        </div>
+        <form class="query-composer" id="query-form" data-chat-surface>
+          <textarea id="query-input" rows="1" placeholder="输入问题，例如：张三同学的学号是什么？" maxlength="1200"></textarea>
+          <div class="query-options">
+            <div class="query-tools">
+              <button id="query-attach" type="button" aria-label="上传知识文件" title="上传知识文件">＋</button>
+              <span id="query-model-chip">gpt-5.4-nano</span>
+              <span>向量检索</span>
+            </div>
+            <button class="query-send" id="query-send" type="submit" aria-label="发送问题">↑</button>
+          </div>
+        </form>
+        <p class="composer-note" data-chat-surface>回答仅依据检索到的文件片段，关键信息请核对来源。</p>
+        <section class="vector-view" id="vector-view" hidden aria-label="向量关系网络">
+          <canvas id="vector-canvas"></canvas>
+          <div class="vector-toolbar">
+            <div><span>VECTOR SPACE</span><strong>知识关系网络</strong></div>
+            <div class="vector-metrics"><span><b id="vector-node-count">0</b> 向量</span><span><b id="vector-edge-count">0</b> 关系</span></div>
+          </div>
+          <div class="vector-loading" id="vector-loading" hidden><div class="banter-loader"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><p>正在构建向量关系</p></div>
+          <div class="vector-empty" id="vector-empty"><span>⌁</span><strong>还没有可视化向量</strong><small>上传并向量化文件后，知识片段会在这里形成流动网络</small></div>
+          <div class="vector-tip" id="vector-tip" hidden></div>
+          <aside class="vector-inspector" id="vector-inspector" data-placement="right" hidden>
+            <header class="vector-bookmark-header"><span>VECTOR CHUNK</span><h3 id="vector-detail-title"></h3><button type="button" id="close-vector-inspector" aria-label="关闭节点详情">×</button></header>
+            <section class="vector-bookmark-body"><p id="vector-detail-content"></p><dl><div><dt>嵌入模型</dt><dd id="vector-detail-model"></dd></div><div><dt>关联数量</dt><dd id="vector-detail-links"></dd></div><div><dt>片段编号</dt><dd id="vector-detail-chunk"></dd></div><div><dt>向量标识</dt><dd id="vector-detail-id"></dd></div></dl></section>
+          </aside>
+          <div class="vector-controls"><button type="button" id="vector-reset">重置视图</button><span>拖动节点 · 空白平移 · 滚轮缩放</span></div>
+        </section>
+      </section>
+
+      <aside class="kb-settings-panel panel" aria-label="知识库设置">
+        <div class="panel-heading"><div><span class="panel-kicker">MODELS</span><h2>检索设置</h2></div><span class="model-status" id="model-status">未连接</span></div>
+        <label class="field-label" for="embedding-model">嵌入模型</label>
+        <select class="text-field" id="embedding-model"><option value="text-embedding-3-small">text-embedding-3-small</option><option value="text-embedding-3-large">text-embedding-3-large</option><option value="gemini-embedding-2-preview">gemini-embedding-2-preview</option></select>
+        <label class="field-label" for="language-model">语言模型</label>
+        <select class="text-field" id="language-model"><option value="gpt-5.4-nano">gpt-5.4-nano</option><option value="qwen3.7-plus">qwen3.7-plus</option></select>
+        <label class="field-label" for="top-k">召回片段数</label>
+        <div class="range-field"><input id="top-k" type="range" min="2" max="10" value="5"><output id="top-k-value">5</output></div>
+        <label class="field-label" for="similarity-threshold">最低相关度</label>
+        <div class="range-field"><input id="similarity-threshold" type="range" min="0" max="0.8" step="0.05" value="0.2"><output id="threshold-value">0.20</output></div>
+        <div class="kb-stats">
+          <div><span>文档</span><strong id="kb-stat-docs">0</strong></div><div><span>片段</span><strong id="kb-stat-chunks">0</strong></div><div><span>模型</span><strong id="kb-stat-model">small</strong></div>
+        </div>
+        <section class="privacy-note"><strong>数据流向</strong><p>原始文件保存在本机。切块文本会发送到配置的嵌入接口；查询时，命中片段会发送给语言模型生成回答。</p></section>
+      </aside>
+    </main>
+    <div class="workspace-mascots" id="workspace-mascots" aria-hidden="true">
+      <i class="desk-mascot desk-mascot-violet"><b></b><b></b><em></em><em></em></i>
+      <i class="desk-mascot desk-mascot-ink"><b></b><b></b><em></em><em></em></i>
+      <i class="desk-mascot desk-mascot-yellow"><b></b><b></b><em></em><em></em></i>
+      <i class="desk-mascot desk-mascot-peach"><b></b><b></b><em></em><em></em></i>
+    </div>
+  </div>
+
+  <dialog class="kb-create-dialog" id="kb-create-dialog" aria-labelledby="kb-create-title">
+    <form id="kb-create-form" method="dialog">
+      <header><span>NEW KNOWLEDGE SPACE</span><h2 id="kb-create-title">新建知识库</h2><p>把不同主题的资料、向量和问答分开管理。</p></header>
+      <label for="kb-create-name">知识库名称</label>
+      <input id="kb-create-name" name="name" maxlength="120" placeholder="例如：学生信息档案" required>
+      <label for="kb-create-description">用途说明</label>
+      <textarea id="kb-create-description" name="description" rows="3" maxlength="500" placeholder="简单说明这里会存放什么资料"></textarea>
+      <fieldset class="kb-color-picker"><legend>识别颜色</legend>
+        <label><input type="radio" name="color" value="#8CCDC6" checked><span style="--swatch:#8CCDC6"></span></label>
+        <label><input type="radio" name="color" value="#E9A38F"><span style="--swatch:#E9A38F"></span></label>
+        <label><input type="radio" name="color" value="#A5A3C3"><span style="--swatch:#A5A3C3"></span></label>
+        <label><input type="radio" name="color" value="#E6C65C"><span style="--swatch:#E6C65C"></span></label>
+        <label><input type="radio" name="color" value="#75AAD2"><span style="--swatch:#75AAD2"></span></label>
+      </fieldset>
+      <footer><button type="button" id="cancel-create-kb">取消</button><button class="primary-button" type="submit">创建并进入</button></footer>
+      <p class="kb-create-error" id="kb-create-error" hidden></p>
+    </form>
+  </dialog>
+
+  <dialog class="kb-create-dialog workflow-create-dialog" id="workflow-create-dialog" aria-labelledby="workflow-create-title">
+    <form id="workflow-create-form" method="dialog">
+      <header><span>NEW WORKFLOW</span><h2 id="workflow-create-title">新建工作流</h2><p>每个工作流独立保存模块、连线、视图和配色。</p></header>
+      <label for="workflow-create-name">工作流名称</label>
+      <input id="workflow-create-name" name="name" maxlength="64" placeholder="例如：试卷命题与审批" required>
+      <fieldset class="workflow-start-picker"><legend>起始内容</legend>
+        <label><input type="radio" name="source" value="exam" checked><span><strong>试卷命题流程</strong><small>按参考图生成审批与纠错回路</small></span></label>
+        <label><input type="radio" name="source" value="blank"><span><strong>空白画布</strong><small>从零开始添加模块</small></span></label>
+        <label><input type="radio" name="source" value="copy"><span><strong>复制当前</strong><small>保留现有模块、连线和配色</small></span></label>
+      </fieldset>
+      <footer><button type="button" id="cancel-create-workflow">取消</button><button class="primary-button" type="submit">创建并进入</button></footer>
+      <p class="kb-create-error" id="workflow-create-error" hidden></p>
+    </form>
+  </dialog>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <section class="side-drawer" id="theme-drawer" aria-labelledby="theme-title" aria-hidden="true">
+    <div class="drawer-header"><div><span class="panel-kicker">APPEARANCE</span><h2 id="theme-title">工作台配色</h2></div><button class="icon-button close-drawer" type="button" aria-label="关闭">×</button></div>
+    <p class="drawer-copy">选择整体主题，也可以单独修改强调色与画布颜色。</p>
+    <div class="theme-mode-switch" role="group" aria-label="主题明暗模式">
+      <button class="is-active" type="button" data-theme-mode="light">浅色主题</button>
+      <button type="button" data-theme-mode="dark">深色主题</button>
+    </div>
+    <section class="node-style-control" aria-labelledby="node-style-title">
+      <div class="node-style-heading"><strong id="node-style-title">节点材质</strong><small id="node-style-description">彩色标题与白色毛玻璃正文</small></div>
+      <div class="node-style-switch" role="group" aria-label="工作流节点材质">
+        <button type="button" data-node-style="macaron"><span class="node-style-preview node-style-preview--macaron"></span><strong>马卡龙纸签</strong></button>
+        <button type="button" data-node-style="glass"><span class="node-style-preview node-style-preview--glass"></span><strong>玻璃标签</strong></button>
+      </div>
+    </section>
+    <div class="theme-presets" id="theme-presets"></div>
+    <div class="theme-fields"><label><span>强调色</span><input id="theme-accent" type="color"></label><label><span>画布底色</span><input id="theme-canvas" type="color"></label><label><span>网格颜色</span><input id="theme-grid" type="color"></label></div>
+    <label class="toggle-row"><span><strong>显示画布网格</strong><small>仅改变显示，不影响节点位置</small></span><input id="grid-toggle" type="checkbox" checked><span class="toggle"></span></label>
+  </section>
+  <section class="side-drawer" id="template-drawer" aria-labelledby="template-title" aria-hidden="true">
+    <div class="drawer-header"><div><span class="panel-kicker">QUICK START</span><h2 id="template-title">选择模板</h2></div><button class="icon-button close-drawer" type="button" aria-label="关闭">×</button></div>
+    <div class="template-list" id="template-list"></div>
+  </section>
+
+  <div class="run-overlay" id="run-overlay" hidden><section class="run-dialog" role="dialog" aria-modal="true" aria-labelledby="run-title"><div class="run-progress"><span id="run-progress"></span></div><span class="run-symbol" id="run-symbol">▶</span><h2 id="run-title">正在检查工作流</h2><p id="run-message">检查孤立模块、连接关系和阶段确认节点。</p><div class="run-result" id="run-result" hidden></div><button class="primary-button" id="close-run-button" type="button" hidden>返回画布</button></section></div>
+  <div class="command-overlay" id="command-overlay" hidden>
+    <section class="command-palette" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <div class="command-search"><span>⌕</span><input id="command-search" type="search" placeholder="搜索命令" autocomplete="off"><kbd>ESC</kbd></div>
+      <div class="command-heading" id="command-title">快速前往</div>
+      <div class="command-list" id="command-list">
+        <button type="button" data-command="workflow"><span class="command-symbol">⌘</span><span><strong>打开工作流画布</strong><small>编排、连线和运行任务模块</small></span><kbd>W</kbd></button>
+        <button type="button" data-command="knowledge"><span class="command-symbol">⌕</span><span><strong>打开个人知识库</strong><small>上传资料并进行检索问答</small></span><kbd>K</kbd></button>
+        <button type="button" data-command="upload"><span class="command-symbol">＋</span><span><strong>上传知识文件</strong><small>切换到知识库并打开文件选择</small></span><kbd>U</kbd></button>
+        <button type="button" data-command="theme"><span class="command-symbol">◐</span><span><strong>调整系统配色</strong><small>浅色、深色与马卡龙主题</small></span><kbd>T</kbd></button>
+        <button type="button" data-command="fit"><span class="command-symbol">⊡</span><span><strong>适应画布内容</strong><small>将全部模块重新纳入视口</small></span><kbd>F</kbd></button>
+      </div>
+      <div class="command-footer"><span><kbd>↑↓</kbd> 选择</span><span><kbd>Enter</kbd> 执行</span></div>
+    </section>
+  </div>
+  <section class="login-screen" id="login-screen" hidden aria-labelledby="login-title">
+    <div class="login-scene">
+      <canvas id="login-network-canvas"></canvas>
+      <svg class="login-idle-pole-layer" aria-hidden="true" preserveAspectRatio="none">
+        <line id="visitor-pole-line" x1="0" y1="0" x2="0" y2="0" vector-effect="non-scaling-stroke"></line>
+        <circle id="visitor-pole-joint" cx="0" cy="0" r="7" vector-effect="non-scaling-stroke"></circle>
+      </svg>
+      <div class="login-idle-visitor" aria-hidden="true">
+        <i class="visitor-umbrella" aria-hidden="true"></i>
+        <i class="visitor-body" aria-hidden="true">
+          <b class="visitor-eye"></b>
+          <b class="visitor-eye"></b>
+          <b class="visitor-grip"></b>
+        </i>
+      </div>
+      <div class="login-sleep-zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span><em>晚安，知识明天继续生长</em></div>
+      <div class="login-figures" aria-hidden="true">
+        <i class="login-figure figure-violet"><b class="sleep-cap"></b><b class="figure-arm arm-left"></b><b class="figure-arm arm-right"></b><b class="figure-eye eye-left"></b><b class="figure-eye eye-right"></b><b class="figure-mouth"></b></i>
+        <i class="login-figure figure-ink"><b class="sleep-cap"></b><b class="figure-arm arm-left"></b><b class="figure-arm arm-right"></b><b class="figure-eye eye-left"></b><b class="figure-eye eye-right"></b><b class="figure-mouth"></b></i>
+        <i class="login-figure figure-yellow"><b class="sleep-cap"></b><b class="figure-arm arm-left"></b><b class="figure-arm arm-right"></b><b class="figure-eye eye-left"></b><b class="figure-eye eye-right"></b><b class="figure-mouth"></b></i>
+        <i class="login-figure figure-peach"><b class="sleep-cap"></b><b class="figure-arm arm-left"></b><b class="figure-arm arm-right"></b><b class="figure-eye eye-left"></b><b class="figure-eye eye-right"></b><b class="figure-mouth"></b></i>
+      </div>
+      <a class="login-brand" href="#"><span class="brand-mark">F</span><span>FlowDesk</span></a>
+    </div>
+    <div class="login-panel">
+      <button
+        class="login-theme-switch login-theme-paddle"
+        id="login-theme-toggle"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label="切换到深色登录背景"
+        title="切换登录背景明暗模式"
+      >
+        <span class="paddle-track" aria-hidden="true">
+          <span class="paddle-icon paddle-icon--sun"></span>
+          <span class="paddle-icon paddle-icon--moon"></span>
+          <span class="paddle-thumb"><span class="paddle-grip"></span></span>
+        </span>
+      </button>
+      <form id="login-form">
+        <div class="login-heading"><span>WELCOME BACK</span><h2 id="login-title">进入个人空间</h2><p>使用本地身份继续管理你的工作流和知识库。</p></div>
+        <fieldset class="login-destination">
+          <legend>选择进入区域</legend>
+          <div class="login-dest-options" id="login-dest-options" role="radiogroup" aria-label="进入区域" style="--option-count: 2; --active-index: 0;">
+            <input id="login-destination-knowledge" type="radio" name="login-destination" value="knowledge" checked class="login-dest-radio" data-submit-label="进入向量知识库" data-loading-label="正在连接向量空间..." data-ready-label="向量知识库已就绪">
+            <label class="login-dest-option" for="login-destination-knowledge">
+              <span class="destination-mark destination-mark-network" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="destination-copy"><strong>向量知识库</strong><small id="login-kb-meta">正在读取向量索引</small></span>
+            </label>
+            <input id="login-destination-workflow" type="radio" name="login-destination" value="workflow" class="login-dest-radio" data-submit-label="进入工作流画布" data-loading-label="正在展开工作流..." data-ready-label="工作流画布已就绪">
+            <label class="login-dest-option" for="login-destination-workflow">
+              <span class="destination-mark destination-mark-workflow" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="destination-copy"><strong>工作流画布</strong><small>模块 · 连线 · 执行</small></span>
+            </label>
+            <span class="login-dest-glider" aria-hidden="true"></span>
+          </div>
+          <p class="login-dest-status"><em id="login-kb-status">连接中</em><span>选择空间 · 后续可继续扩展</span></p>
+        </fieldset>
+        <label for="login-email">邮箱</label><input id="login-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="login-password">访问密码</label><div class="password-field"><input id="login-password" type="password" placeholder="输入访问密码" autocomplete="current-password" minlength="4" required><button id="toggle-password" type="button">显示</button></div>
+        <div class="login-options"><label><input id="remember-profile" type="checkbox" checked><span>记住此空间</span></label><span>仅保存本地身份</span></div>
+        <p class="login-error" id="login-error" hidden></p>
+        <button class="login-submit" type="submit"><span>进入向量知识库</span><b>→</b></button>
+        <p class="login-footnote">此入口用于本机个人空间识别，不会将密码发送到模型服务。</p>
+      </form>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
